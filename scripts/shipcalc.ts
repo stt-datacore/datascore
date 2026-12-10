@@ -879,7 +879,7 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                     }
                 });
 
-                testmetas.push(undefined);
+                //testmetas.push(undefined);
 
                 for (let meta of testmetas) {
                     if (!meta || meta.crew.length !== cship?.battle_stations!.length) {
