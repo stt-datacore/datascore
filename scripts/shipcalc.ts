@@ -879,13 +879,18 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                     }
                 });
 
-                //testmetas.push(undefined);
+                testmetas.push(undefined);
 
                 for (let meta of testmetas) {
                     if (!meta || meta.crew.length !== cship?.battle_stations!.length) {
                         let fbb_num = isborg ? 4 : 2;
                         if (cship.battle_stations!.length <= 3 || cship.actions?.some(act => act.ability?.type === 2 && !act.limit)) fbb_num--;
-                        ship = getStaffedShip(origShips, crew, cship, fbb_num as 1 | 2 | 3 | 4, offs_2, defs_2, undefined, undefined, cboss)!;
+                        if (cboss.symbol.includes("borg")) {
+                            ship = getStaffedShip(origShips, crew.filter(c => c.action.ability?.type !== 2), cship, fbb_num as 1 | 2 | 3 | 4, offs_2, defs_2, undefined, undefined, cboss)!;
+                        }
+                        else {
+                            ship = getStaffedShip(origShips, crew, cship, fbb_num as 1 | 2 | 3 | 4, offs_2, defs_2, undefined, undefined, cboss)!;
+                        }
                     }
                     else if (cship) {
                         ship = structuredClone(cship);
