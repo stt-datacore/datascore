@@ -628,7 +628,7 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
             for (let ship of ships) {
                 const refs = bigxref[ship.symbol] ??= [];
                 let arena_division = getShipDivision(ship.rarity);
-                let bosses = getBosses(ship).map(b => b.id);
+                let bosses = getBosses(ship);
                 console.log(`(Meta Cache) Gathering best arena crew for ${ship.name} (${nsh} / ${csh}) ...`);
                 let bsc = getBestCrewShip(arenaruns, metaCrew, ship.symbol, 'arena', [arena_division]);
                 if (bsc) {
@@ -641,17 +641,33 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                     }
                 }
                 console.log(`(Meta Cache) Gathering best boss crew for ${ship.name} (${nsh} / ${csh}) ...`);
-                bsc = getBestCrewShip(fbbruns, metaCrew, ship.symbol, 'fbb', bosses);
-                if (bsc) {
-                    for (let crewset of bsc) {
-                        refs.push({
-                            crew: crewset,
-                            division: crewset.crew_battles[0].division,
-                            type: 'fbb'
-                        });
-                    }
+
+                let bossgroups = {} as {[key:string]: BossShip[]};
+                for (let boss of bosses) {
+                    let sym = boss.symbol;
+                    bossgroups[sym] ??= [];
+                    bossgroups[sym].push(boss);
                 }
-                nsh++;
+
+                for (let [symbol, bosses] of Object.entries(bossgroups)) {
+                    if (symbol.includes("borg")) {
+                        bsc = getBestCrewShip(fbbruns, metaCrew.filter(f => f.action?.ability?.type !== 2), ship.symbol, 'fbb', bosses.map(b => b.id));
+                    }
+                    else {
+                        bsc = getBestCrewShip(fbbruns, metaCrew, ship.symbol, 'fbb', bosses.map(b => b.id));
+                    }
+
+                    if (bsc) {
+                        for (let crewset of bsc) {
+                            refs.push({
+                                crew: crewset,
+                                division: crewset.crew_battles[0].division,
+                                type: 'fbb'
+                            });
+                        }
+                    }
+                    nsh++;
+                }
             }
 
             if (cached.length) {
