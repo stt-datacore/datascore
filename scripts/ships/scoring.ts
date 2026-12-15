@@ -372,6 +372,13 @@ export function getStaffedShip(ships: Ship[], crew: CrewMember[], ship: string |
     if (fbb === 3) fbb = 1;
     if (fbb === 4) fbb = 2;
 
+    if (evasion_needed) {
+        let hrs = crew.filter(f => f.action.ability?.type === 2);
+        crew = crew.filter(f => f.action.ability?.type !== 2);
+        if (defs?.length && hrs?.length) {
+            defs = defs.filter(def => !hrs?.some(hr => hr.symbol === def.symbol));
+        }
+    }
     let bonus_power = 99;
     let bonus_check = -1;
 
