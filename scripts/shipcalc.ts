@@ -625,6 +625,8 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
             // get all crew for all ships ahead of time.
             let nsh = 1;
             let csh = ships.length;
+            let nohealers = metaCrew.filter(f => f.action?.ability?.type !== 2);
+
             for (let ship of ships) {
                 const refs = bigxref[ship.symbol] ??= [];
                 let arena_division = getShipDivision(ship.rarity);
@@ -650,8 +652,8 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                 }
 
                 for (let [symbol, bosses] of Object.entries(bossgroups)) {
-                    if (symbol.includes("borg")) {
-                        bsc = getBestCrewShip(fbbruns, metaCrew.filter(f => f.action?.ability?.type !== 2), ship.symbol, 'fbb', bosses.map(b => b.id));
+                    if (symbol.includes("borgcube")) {
+                        bsc = getBestCrewShip(fbbruns, nohealers, ship.symbol, 'fbb', bosses.map(b => b.id));
                     }
                     else {
                         bsc = getBestCrewShip(fbbruns, metaCrew, ship.symbol, 'fbb', bosses.map(b => b.id));
@@ -901,7 +903,7 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                     if (!meta || meta.crew.length !== cship?.battle_stations!.length) {
                         let fbb_num = isborg ? 4 : 2;
                         if (cship.battle_stations!.length <= 3 || cship.actions?.some(act => act.ability?.type === 2 && !act.limit)) fbb_num--;
-                        if (cboss.symbol.includes("borg")) {
+                        if (isborg) {
                             ship = getStaffedShip(origShips, crew.filter(c => c.action.ability?.type !== 2), cship, fbb_num as 1 | 2 | 3 | 4, offs_2, defs_2, undefined, undefined, cboss)!;
                         }
                         else {
