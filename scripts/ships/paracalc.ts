@@ -239,8 +239,10 @@ export async function calculateMeta(config: ShipCalcMeta) {
             for (let meta of BuiltInMetas) {
                 if (meta_list?.length && !meta_list.includes(meta)) continue;
                 let mm = Math.floor(META_MAX / 2);
+
                 let ocrew = crew.filter(cf => !cf.action.limit && cf.ranks.scores.ship.kind === 'offense' && getBosses(undefined, cf).includes(testboss) && (!cf.action?.ability?.condition || ship.actions!.some(act => act.status === cf.action.ability?.condition)));
                 let dcrew: CrewMember[];
+
                 if (meta.includes("evasion")) {
                     dcrew = crew.filter(cf => cf.action.ability?.type !== 2 && !cf.action.limit && cf.ranks.scores.ship.kind === 'defense' && getBosses(undefined, cf).includes(testboss) && (!cf.action?.ability?.condition || ship.actions!.some(act => act.status === cf.action.ability?.condition)));
                 }
