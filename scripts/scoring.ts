@@ -250,11 +250,12 @@ function traitScoring(roster: CrewMember[]) {
 
     const allowedTraits = [ ... new Set(roster.filter(f => f.in_portal).map(m => m.traits).flat()) ].sort();
 	const traitCount = {} as { [key: string]: number };
-
+    for (let trait of allowedTraits) {
+        traitCount[trait] = 0;
+    }
     for (let c of roster) {
-        for (let trait of allowedTraits) {
-            if (c.traits.includes(trait)) {
-                traitCount[trait] ??= 0;
+        for (let trait of c.traits) {
+            if (traitCount[trait] !== undefined) {
                 traitCount[trait]++;
             }
         }
@@ -268,8 +269,11 @@ function traitScoring(roster: CrewMember[]) {
 	});
 
 	roster.sort((a, b) => a.ranks.scores.trait - b.ranks.scores.trait);
-    let max = roster[roster.length - 1].ranks.scores.trait;
-	roster.forEach((crew, idx) => crew.ranks.scores.trait = Number((((1 - crew.ranks.scores.trait / max)) * 100).toFixed(4)));
+    let max = roster.length; // roster[0].ranks.scores.trait;
+	roster.forEach((crew, idx) => {
+        //crew.ranks.scores.trait = Number(((1 - (crew.ranks.scores.trait / max)) * 100).toFixed(4));
+        crew.ranks.scores.trait = Number(((1 - ((idx + 1) / max)) * 100).toFixed(4));
+    });
 }
 
 
