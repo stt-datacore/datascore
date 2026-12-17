@@ -240,14 +240,14 @@ export async function calculateMeta(config: ShipCalcMeta) {
                 if (meta_list?.length && !meta_list.includes(meta)) continue;
                 let mm = Math.floor(META_MAX / 2);
 
-                let ocrew = crew.filter(cf => !cf.action.limit && cf.ranks.scores.ship.kind === 'offense' && getBosses(undefined, cf).includes(testboss) && (!cf.action?.ability?.condition || ship.actions!.some(act => act.status === cf.action.ability?.condition)));
+                let ocrew = crew.filter(cf => cf.max_rarity >= ship.rarity && !cf.action.limit && cf.ranks.scores.ship.kind === 'offense' && getBosses(undefined, cf).includes(testboss) && (!cf.action?.ability?.condition || ship.actions!.some(act => act.status === cf.action.ability?.condition)));
                 let dcrew: CrewMember[];
 
                 if (testboss.symbol.includes("borg")) {
-                    dcrew = crew.filter(cf => cf.action.ability?.type !== 2 && !cf.action.limit && cf.ranks.scores.ship.kind === 'defense' && getBosses(undefined, cf).includes(testboss) && (!cf.action?.ability?.condition || ship.actions!.some(act => act.status === cf.action.ability?.condition)));
+                    dcrew = crew.filter(cf => cf.max_rarity >= ship.rarity && cf.action.ability?.type !== 2 && !cf.action.limit && cf.ranks.scores.ship.kind === 'defense' && getBosses(undefined, cf).includes(testboss) && (!cf.action?.ability?.condition || ship.actions!.some(act => act.status === cf.action.ability?.condition)));
                 }
                 else {
-                    dcrew = crew.filter(cf => !cf.action.limit && cf.ranks.scores.ship.kind === 'defense' && getBosses(undefined, cf).includes(testboss) && (!cf.action?.ability?.condition || ship.actions!.some(act => act.status === cf.action.ability?.condition)));
+                    dcrew = crew.filter(cf => cf.max_rarity >= ship.rarity && !cf.action.limit && cf.ranks.scores.ship.kind === 'defense' && getBosses(undefined, cf).includes(testboss) && (!cf.action?.ability?.condition || ship.actions!.some(act => act.status === cf.action.ability?.condition)));
                 }
                 if (!no_sort) {
                     ocrew = ocrew.sort((a, b) => {
