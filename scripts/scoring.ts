@@ -269,7 +269,7 @@ function traitScoring(roster: CrewMember[]) {
 	});
 
 	roster.sort((a, b) => a.ranks.scores.trait - b.ranks.scores.trait);
-    let max = roster[0].ranks.scores.trait; // roster.length;
+    let max = roster[roster.length - 1].ranks.scores.trait; // roster.length;
 	roster.forEach((crew, idx) => {
         crew.ranks.scores.trait = Number(((1 - (crew.ranks.scores.trait / max)) * 100).toFixed(4));
         //crew.ranks.scores.trait = Number(((1 - ((idx + 1) / max)) * 100).toFixed(4));
