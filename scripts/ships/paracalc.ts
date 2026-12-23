@@ -138,6 +138,7 @@ export type MetaCacheEntry = {
     division: number,
     meta: LineUpMeta,
     score: number
+    win: number
 }
 
 export type MetaCache = {[key:string]: MetaCacheEntry[]};
@@ -202,7 +203,9 @@ export async function calculateMeta(config: ShipCalcMeta) {
                             if (passesMeta(ship, res, meta)) {
                                 let battle = iterateBattle(10, false, ship, res);
                                 let run = processBattleRun(1, 'arena', battle, res, 10);
-                                if (!run?.win) return false;
+                                if (!run) return false;
+                                if (!pass && !run.win) return false;
+
                                 let score = (run.attack * run.battle_time) / ((run.opponent_attack) || 1);
 
                                 //let score = scoreLineUp(ship, res, 'arena', 20);
@@ -216,7 +219,8 @@ export async function calculateMeta(config: ShipCalcMeta) {
                                     crew: res.map(c => c.symbol),
                                     division,
                                     meta,
-                                    score
+                                    score,
+                                    win: run.win ? 1 : 0
                                 });
                                 count++;
                                 return res;
@@ -306,7 +310,7 @@ export async function calculateMeta(config: ShipCalcMeta) {
                                         let run = processBattleRun(1, 'fbb', battlevar, res, 10);
                                         if (!run) continue;
                                         run.win = run.battle_time === 180;
-                                        if (!run.win) continue;
+                                        if (!pass && !run.win) continue;
                                         let score = (run.attack * run.battle_time) / ((run.opponent_attack) || 1);
                                         runs.push(run);
                                         scores.push(score);
@@ -324,7 +328,8 @@ export async function calculateMeta(config: ShipCalcMeta) {
                                         crew: res.map(c => c.symbol),
                                         division: testboss.id,
                                         meta,
-                                        score: lastscore
+                                        score: lastscore,
+                                        win: runs.filter(r => r.win).length
                                     });
                                     count++;
                                     return res;
