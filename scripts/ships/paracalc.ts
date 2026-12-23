@@ -292,13 +292,13 @@ export async function calculateMeta(config: ShipCalcMeta) {
                         if ((!new_crew?.length || bcrew.some(bc => new_crew.some(nc => bc.symbol === nc)))) {
                             getPermutations(bcrew, ship.battle_stations!.length, undefined, true, undefined, (res, idx) => {
                                 if (new_crew && !res.some(rc => new_crew.includes(rc.symbol))) return false;
-                                if (testboss.symbol.includes("borgcube") && res.some(rc => rc.action.ability?.type === 2)) return false;
+                                if (!pass && testboss.symbol.includes("borgcube") && res.some(rc => rc.action.ability?.type === 2)) return false;
                                 if (!pass && !testSeats(seats, res)) return false;
                                 if (passesMeta(ship, res, meta)) {
                                     let runs = [] as ScoringBattleRun[];
                                     let scores = [] as number[];
                                     for (let variance of [0, 0.1, 0.2]) {
-                                        let battlevar = iterateBattle(10, true, ship, res, testboss,
+                                        let battle = iterateBattle(5, true, ship, res, testboss,
                                             undefined,
                                             undefined,
                                             undefined,
@@ -307,7 +307,7 @@ export async function calculateMeta(config: ShipCalcMeta) {
                                             undefined,
                                             variance
                                         );
-                                        let run = processBattleRun(1, 'fbb', battlevar, res, 10);
+                                        let run = processBattleRun(1, 'fbb', battle, res, 5);
                                         if (!run) continue;
                                         run.win = run.battle_time === 180;
                                         if (!pass && !run.win) continue;
