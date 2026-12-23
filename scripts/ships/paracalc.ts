@@ -138,7 +138,8 @@ export type MetaCacheEntry = {
     division: number,
     meta: LineUpMeta,
     score: number
-    win: number
+    win: number,
+    rate: number
 }
 
 export type MetaCache = {[key:string]: MetaCacheEntry[]};
@@ -218,6 +219,7 @@ export async function calculateMeta(config: ShipCalcMeta) {
                                     version: META_CACHE_VERSION,
                                     ship: ship.symbol,
                                     crew: res.map(c => c.symbol),
+                                    rate: META_FRAME_RATE,
                                     division,
                                     meta,
                                     score,
@@ -331,6 +333,7 @@ export async function calculateMeta(config: ShipCalcMeta) {
                                         crew: res.map(c => c.symbol),
                                         division: testboss.id,
                                         meta,
+                                        rate: META_FRAME_RATE,
                                         score: newscore,
                                         win: runs.filter(r => r.win).length
                                     });
