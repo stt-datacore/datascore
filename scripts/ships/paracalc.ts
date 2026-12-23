@@ -143,6 +143,7 @@ export type MetaCacheEntry = {
 
 export type MetaCache = {[key:string]: MetaCacheEntry[]};
 export const META_MAX = 30;
+export const META_FRAME_RATE = 5;
 
 export async function calculateMeta(config: ShipCalcMeta) {
     let { ships, crew, meta_list, boss, new_crew, current_scores: prev_scores, no_sort } = config;
@@ -201,8 +202,8 @@ export async function calculateMeta(config: ShipCalcMeta) {
                             if (new_crew && !res.some(rc => new_crew.includes(rc.symbol))) return false;
                             if (!pass && !testSeats(seats, res)) return false;
                             if (passesMeta(ship, res, meta)) {
-                                let battle = iterateBattle(10, false, ship, res);
-                                let run = processBattleRun(1, 'arena', battle, res, 10);
+                                let battle = iterateBattle(META_FRAME_RATE, false, ship, res);
+                                let run = processBattleRun(1, 'arena', battle, res, META_FRAME_RATE);
                                 if (!run) return false;
                                 if (!pass && !run.win) return false;
 
@@ -298,7 +299,7 @@ export async function calculateMeta(config: ShipCalcMeta) {
                                     let runs = [] as ScoringBattleRun[];
                                     let scores = [] as number[];
                                     for (let variance of [0, 0.1, 0.2]) {
-                                        let battle = iterateBattle(5, true, ship, res, testboss,
+                                        let battle = iterateBattle(META_FRAME_RATE, true, ship, res, testboss,
                                             undefined,
                                             undefined,
                                             undefined,
@@ -307,7 +308,7 @@ export async function calculateMeta(config: ShipCalcMeta) {
                                             undefined,
                                             variance
                                         );
-                                        let run = processBattleRun(1, 'fbb', battle, res, 5);
+                                        let run = processBattleRun(1, 'fbb', battle, res, META_FRAME_RATE);
                                         if (!run) continue;
                                         run.win = run.battle_time === 180;
                                         if (!pass && !run.win) continue;
