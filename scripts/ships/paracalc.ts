@@ -328,7 +328,7 @@ export async function calculateMeta(config: ShipCalcMeta) {
                                         crew: res.map(c => c.symbol),
                                         division: testboss.id,
                                         meta,
-                                        score: lastscore,
+                                        score: newscore,
                                         win: runs.filter(r => r.win).length
                                     });
                                     count++;
