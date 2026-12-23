@@ -668,8 +668,8 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                             });
                         }
                     }
-                    nsh++;
                 }
+                nsh++;
             }
 
             if (cached.length) {
