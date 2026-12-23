@@ -682,8 +682,8 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
             console.log("(Meta Cache) Calculate crew and ship staffing metas...");
             metaruns = [].slice();
             let startidx = 0;
-            metaruns.length = (ships.length * metaCrew.length * BuiltInMetas.length * 10);
-            console.log(`(Meta Cache) Alloc ${metaruns.length} items.`);
+            //metaruns.length = (ships.length * metaCrew.length * BuiltInMetas.length * 10);
+            //console.log(`(Meta Cache) Alloc ${metaruns.length} items.`);
 
             const bucketsize = Math.max(Math.ceil(os.cpus().length * 0.5), 2);
             const shipBuckets = makeBuckets(ships, bucketsize);
@@ -744,12 +744,13 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                     done.forEach((d) => {
                         if (d) {
                             let entries = Object.values(d).flat();
+                            if (!entries?.length) return;
                             entries = entries.sort((a, b) => b.win - a.win || b.score - a.score)
                             entries = entries.filter((e, i) => entries.findIndex(e2 => e.crew.join() === e2.crew.join() && e.ship === e2.ship && e.division === e2.division && e.meta === e2.meta) === i);
                             entries = entries.slice(0, 10);
 
                             for (let e of entries) {
-                                metaruns[metaidx] = e;
+                                metaruns.push(e);
                                 metaidx++;
                             }
 
@@ -760,7 +761,7 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                 promises.length = 0;
             }
             console.log("(Meta Cache) Saving meta cache...");
-            metaruns.splice(metaidx);
+            //metaruns.splice(metaidx);
             metaCacheMap = writeMetaCache(metaruns, metaCacheFile);
             metaCache = Object.values(metaCacheMap).flat();
         }
