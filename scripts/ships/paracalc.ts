@@ -191,7 +191,7 @@ export async function calculateMeta(config: ShipCalcMeta) {
                 let count = 0;
                 for (let pass = 0; pass < 2; pass++) {
                     if (pass > 0 && metas[ship.symbol]?.some(m => m.ship === ship.symbol && m.division === division)) break;
-                    let cscore = prev_scores?.filter(f => f.ship === ship.symbol && f.division === division).sort((a, b) => b.score - a.score);
+                    let cscore = prev_scores?.filter(f => f.meta === meta && f.ship === ship.symbol && f.division === division).sort((a, b) => b.score - a.score);
                     let lastscore = cscore?.length ? cscore[0].score : 0;
                     if (cscore?.length && pass === 0) {
                         metas[ship.symbol] = metas[ship.symbol].concat(cscore);
@@ -284,7 +284,7 @@ export async function calculateMeta(config: ShipCalcMeta) {
                     let count = 0;
                     for (let pass = 0; pass < 2; pass++) {
                         if (pass > 0 && metas[ship.symbol]?.some(m => m.ship === ship.symbol && m.division === testboss.id)) break;
-                        let cscore = prev_scores?.filter(f => f.ship === ship.symbol && f.division === testboss.id).sort((a, b) => b.score - a.score);
+                        let cscore = prev_scores?.filter(f => f.meta === meta && f.ship === ship.symbol && f.division === testboss.id).sort((a, b) => b.score - a.score);
                         let lastscore = cscore?.length ? cscore[0].score : 0;
                         if (cscore?.length && pass === 0) {
                             metas[ship.symbol] = metas[ship.symbol].concat(cscore);
