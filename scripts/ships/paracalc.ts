@@ -331,6 +331,7 @@ export async function calculateMeta(config: ShipCalcMeta) {
                                         score: newscore,
                                         win: runs.filter(r => r.win).length
                                     });
+                                    lastscore = newscore;
                                     count++;
                                     return res;
                                 }
