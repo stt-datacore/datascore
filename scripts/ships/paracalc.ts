@@ -7,7 +7,7 @@ import { getPermutations } from '../../../website/src/utils/misc';
 import { getBosses, getCrewDivisions, getShipDivision } from '../../../website/src/utils/shiputils';
 import { passesMeta } from '../../../website/src/workers/battleworkermeta';
 import { iterateBattle, scoreLineUp } from '../../../website/src/workers/battleworkerutils';
-import { getCleanShipCopy, nextOpponent, processBattleRun, runBattles, RunRes } from "./battle";
+import { getCleanShipCopy, nextOpponent, processBattleRun, runBattles, RunRes, ScoringBattleRun } from "./battle";
 import { battleRunsToCache, META_CACHE_VERSION } from './cache';
 import { BattleRunBase } from "./scoring";
 
@@ -141,7 +141,7 @@ export type MetaCacheEntry = {
 }
 
 export type MetaCache = {[key:string]: MetaCacheEntry[]};
-export const META_MAX = 40;
+export const META_MAX = 33;
 
 export async function calculateMeta(config: ShipCalcMeta) {
     let { ships, crew, meta_list, boss, new_crew, current_scores: prev_scores, no_sort } = config;
@@ -288,35 +288,39 @@ export async function calculateMeta(config: ShipCalcMeta) {
                         if ((!new_crew?.length || bcrew.some(bc => new_crew.some(nc => bc.symbol === nc)))) {
                             getPermutations(bcrew, ship.battle_stations!.length, undefined, true, undefined, (res, idx) => {
                                 if (new_crew && !res.some(rc => new_crew.includes(rc.symbol))) return false;
-                                if (!pass && !testSeats(seats, res)) return false;
                                 if (testboss.symbol.includes("borgcube") && res.some(rc => rc.action.ability?.type === 2)) return false;
+                                if (!pass && !testSeats(seats, res)) return false;
                                 if (passesMeta(ship, res, meta)) {
-                                    let h: 'evade' | 'heal' = meta.includes('evasion') ? 'evade' : 'heal';
-                                    let battle = iterateBattle(10, true, ship, res, testboss,
-                                        undefined,
-                                        undefined,
-                                        undefined,
-                                        undefined,
-                                        undefined,
-                                        undefined,
-                                        testboss.symbol.includes('borg') ? 0.2 : 0
-                                    );
-                                    let run = processBattleRun(1, 'fbb', battle, res, 10);
-                                    if (!run) return false;
-                                    let score = (run.attack * run.battle_time) / ((run.opponent_attack) || 1);
+                                    let runs = [] as ScoringBattleRun[];
+                                    let scores = [] as number[];
+                                    for (let variance of [0, 0.1, 0.2]) {
+                                        let battlevar = iterateBattle(10, true, ship, res, testboss,
+                                            undefined,
+                                            undefined,
+                                            undefined,
+                                            undefined,
+                                            undefined,
+                                            undefined,
+                                            variance
+                                        );
+                                        let run = processBattleRun(1, 'fbb', battlevar, res, 10);
+                                        if (!run?.win) continue;
+                                        let score = (run.attack * run.battle_time) / ((run.opponent_attack) || 1);
+                                        runs.push(run);
+                                        scores.push(score);
+                                    }
 
-                                    //let score = scoreLineUp(ship, res, h);
-                                    if (score <= lastscore) {
+                                    if (runs.length < 2 || !scores.some(score => score > lastscore)) {
                                         return false;
                                     }
-                                    lastscore = score;
+                                    lastscore = scores.reduce((p, n) => p > n ? p : n, 0);
                                     metas[ship.symbol].push({
                                         version: META_CACHE_VERSION,
                                         ship: ship.symbol,
                                         crew: res.map(c => c.symbol),
                                         division: testboss.id,
                                         meta,
-                                        score
+                                        score: lastscore
                                     });
                                     count++;
                                     return res;
