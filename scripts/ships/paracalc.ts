@@ -319,7 +319,9 @@ export async function calculateMeta(config: ShipCalcMeta) {
                                     if (scores.length !== runs.length || (!pass && runs.length < 2)) {
                                         return false;
                                     }
-                                    let newscore = scores.reduce((p, n) => p + n, 0);
+
+                                    // weakest link sets the bar
+                                    let newscore = scores.reduce((p, n) => p === -1 || p > n ? n : p, -1);
                                     if (newscore <= lastscore) return false;
 
                                     metas[ship.symbol].push({
