@@ -668,8 +668,8 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                             });
                         }
                     }
+                    nsh++;
                 }
-                nsh++;
             }
 
             if (cached.length) {
@@ -682,8 +682,8 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
             console.log("(Meta Cache) Calculate crew and ship staffing metas...");
             metaruns = [].slice();
             let startidx = 0;
-            //metaruns.length = (ships.length * metaCrew.length * BuiltInMetas.length * 10);
-            //console.log(`(Meta Cache) Alloc ${metaruns.length} items.`);
+            metaruns.length = (ships.length * metaCrew.length * BuiltInMetas.length * 10);
+            console.log(`(Meta Cache) Alloc ${metaruns.length} items.`);
 
             const bucketsize = Math.max(Math.ceil(os.cpus().length * 0.5), 2);
             const shipBuckets = makeBuckets(ships, bucketsize);
@@ -717,7 +717,7 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                         meta_cache: true,
                         current_scores: cacheFind,
                         ships: [ship],
-                        crew: mcrew?.length ? mcrew : metaCrew,
+                        crew: metaCrew, // mcrew?.length ? mcrew : metaCrew,
                         no_sort: false,
                         meta_list: goodmetas,
                         new_crew: newcrew?.length && !ws ? newcrew.map(c => c.symbol) : undefined
@@ -744,13 +744,12 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                     done.forEach((d) => {
                         if (d) {
                             let entries = Object.values(d).flat();
-                            if (!entries?.length) return;
-                            entries = entries.sort((a, b) => b.win - a.win || b.score - a.score)
+                            entries = entries.sort((a, b) => b.score - a.score)
                             entries = entries.filter((e, i) => entries.findIndex(e2 => e.crew.join() === e2.crew.join() && e.ship === e2.ship && e.division === e2.division && e.meta === e2.meta) === i);
-                            entries = entries.slice(0, 10);
+                            entries = entries.slice(0, 20);
 
                             for (let e of entries) {
-                                metaruns.push(e);
+                                metaruns[metaidx] = e;
                                 metaidx++;
                             }
 
@@ -761,7 +760,7 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                 promises.length = 0;
             }
             console.log("(Meta Cache) Saving meta cache...");
-            //metaruns.splice(metaidx);
+            metaruns.splice(metaidx);
             metaCacheMap = writeMetaCache(metaruns, metaCacheFile);
             metaCache = Object.values(metaCacheMap).flat();
         }
@@ -805,7 +804,7 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
         }
         if (VERBOSE) console.log(`Scoring arena on ${ship.name} against all compatible ships (${count++} / ${arena_p2.length})...`);
         let division = getShipDivision(ship.rarity);
-        let shipmeta: (MetaCacheEntry | undefined)[] = metaCache.filter(f => f.ship === ship.symbol && f.meta.includes('arena') && f.division === division).slice(0, 10);
+        let shipmeta: (MetaCacheEntry | undefined)[] = metaCache.filter(f => f.ship === ship.symbol && f.meta.includes('arena') && f.division === division);
         shipmeta.push(undefined);
         for (let meta of shipmeta) {
             let wcrew: CrewMember[] = [];
@@ -841,7 +840,7 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                     exit(-1);
                 }
                 if (testship && testcrew?.length) {
-                    let shipmeta2: (MetaCacheEntry | undefined)[] = metaCache.filter(f => f.ship === ship2.symbol && f.meta.includes('arena') && f.division === division).slice(0, 10);
+                    let shipmeta2: (MetaCacheEntry | undefined)[] = metaCache.filter(f => f.ship === ship2.symbol && f.meta.includes('arena') && f.division === division);
                     shipmeta2.push(undefined);
                     for (let meta2 of shipmeta2) {
                         let wship2 = ship2;
@@ -896,7 +895,7 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                     else {
                         return f.meta.includes('fbb') && !f.meta.includes('evasion');
                     }
-                }).slice(0, 10);
+                });
 
                 testmetas.push(undefined);
 

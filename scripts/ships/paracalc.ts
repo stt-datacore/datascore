@@ -7,7 +7,7 @@ import { getPermutations } from '../../../website/src/utils/misc';
 import { getBosses, getCrewDivisions, getShipDivision } from '../../../website/src/utils/shiputils';
 import { passesMeta } from '../../../website/src/workers/battleworkermeta';
 import { iterateBattle, scoreLineUp } from '../../../website/src/workers/battleworkerutils';
-import { getCleanShipCopy, nextOpponent, processBattleRun, runBattles, RunRes, ScoringBattleRun } from "./battle";
+import { getCleanShipCopy, nextOpponent, processBattleRun, runBattles, RunRes } from "./battle";
 import { battleRunsToCache, META_CACHE_VERSION } from './cache';
 import { BattleRunBase } from "./scoring";
 
@@ -136,16 +136,12 @@ export type MetaCacheEntry = {
     ship: string,
     crew: string[],
     division: number,
-    variance: number,
     meta: LineUpMeta,
     score: number
-    win: number,
-    rate: number
 }
 
 export type MetaCache = {[key:string]: MetaCacheEntry[]};
-export const META_MAX = 30;
-export const META_FRAME_RATE = 5;
+export const META_MAX = 40;
 
 export async function calculateMeta(config: ShipCalcMeta) {
     let { ships, crew, meta_list, boss, new_crew, current_scores: prev_scores, no_sort } = config;
@@ -193,8 +189,8 @@ export async function calculateMeta(config: ShipCalcMeta) {
             if (!meta.startsWith('fbb')) {
                 let count = 0;
                 for (let pass = 0; pass < 2; pass++) {
-                    if (pass > 0 && metas[ship.symbol]?.some(m => m.meta === meta && m.ship === ship.symbol && m.division === division)) break;
-                    let cscore = prev_scores?.filter(f => f.meta === meta && f.ship === ship.symbol && f.division === division).sort((a, b) => b.score - a.score);
+                    if (pass > 0 && metas[ship.symbol]?.some(m => m.ship === ship.symbol && m.division === division)) break;
+                    let cscore = prev_scores?.filter(f => f.ship === ship.symbol && f.division === division).sort((a, b) => b.score - a.score);
                     let lastscore = cscore?.length ? cscore[0].score : 0;
                     if (cscore?.length && pass === 0) {
                         metas[ship.symbol] = metas[ship.symbol].concat(cscore);
@@ -204,11 +200,9 @@ export async function calculateMeta(config: ShipCalcMeta) {
                             if (new_crew && !res.some(rc => new_crew.includes(rc.symbol))) return false;
                             if (!pass && !testSeats(seats, res)) return false;
                             if (passesMeta(ship, res, meta)) {
-                                let battle = iterateBattle(META_FRAME_RATE, false, ship, res);
-                                let run = processBattleRun(1, 'arena', battle, res, META_FRAME_RATE);
+                                let battle = iterateBattle(10, false, ship, res);
+                                let run = processBattleRun(1, 'arena', battle, res, 10);
                                 if (!run) return false;
-                                if (!pass && !run.win) return false;
-
                                 let score = (run.attack * run.battle_time) / ((run.opponent_attack) || 1);
 
                                 //let score = scoreLineUp(ship, res, 'arena', 20);
@@ -220,12 +214,9 @@ export async function calculateMeta(config: ShipCalcMeta) {
                                     version: META_CACHE_VERSION,
                                     ship: ship.symbol,
                                     crew: res.map(c => c.symbol),
-                                    rate: META_FRAME_RATE,
                                     division,
                                     meta,
-                                    score,
-                                    variance: 0,
-                                    win: run.win ? 1 : 0
+                                    score
                                 });
                                 count++;
                                 return res;
@@ -288,8 +279,8 @@ export async function calculateMeta(config: ShipCalcMeta) {
                     console.log(`Testing meta '${meta}' on ${ship.name} with ${bcrew.length} crew...`);
                     let count = 0;
                     for (let pass = 0; pass < 2; pass++) {
-                        if (pass > 0 && metas[ship.symbol]?.some(m => m.meta === meta && m.ship === ship.symbol && m.division === testboss.id)) break;
-                        let cscore = prev_scores?.filter(f => f.meta === meta && f.ship === ship.symbol && f.division === testboss.id).sort((a, b) => b.score - a.score);
+                        if (pass > 0 && metas[ship.symbol]?.some(m => m.ship === ship.symbol && m.division === testboss.id)) break;
+                        let cscore = prev_scores?.filter(f => f.ship === ship.symbol && f.division === testboss.id).sort((a, b) => b.score - a.score);
                         let lastscore = cscore?.length ? cscore[0].score : 0;
                         if (cscore?.length && pass === 0) {
                             metas[ship.symbol] = metas[ship.symbol].concat(cscore);
@@ -297,52 +288,36 @@ export async function calculateMeta(config: ShipCalcMeta) {
                         if ((!new_crew?.length || bcrew.some(bc => new_crew.some(nc => bc.symbol === nc)))) {
                             getPermutations(bcrew, ship.battle_stations!.length, undefined, true, undefined, (res, idx) => {
                                 if (new_crew && !res.some(rc => new_crew.includes(rc.symbol))) return false;
-                                if (!pass && testboss.symbol.includes("borgcube") && res.some(rc => rc.action.ability?.type === 2)) return false;
                                 if (!pass && !testSeats(seats, res)) return false;
+                                if (testboss.symbol.includes("borgcube") && res.some(rc => rc.action.ability?.type === 2)) return false;
                                 if (passesMeta(ship, res, meta)) {
-                                    let runs = [] as ScoringBattleRun[];
-                                    let scores = [] as { n: number, r: ScoringBattleRun, v: number }[];
-                                    for (let variance of [0, 0.1, 0.2]) {
-                                        let battle = iterateBattle(META_FRAME_RATE, true, ship, res, testboss,
-                                            undefined,
-                                            undefined,
-                                            undefined,
-                                            undefined,
-                                            undefined,
-                                            undefined,
-                                            variance
-                                        );
-                                        let run = processBattleRun(1, 'fbb', battle, res, META_FRAME_RATE);
-                                        if (!run) continue;
-                                        run.win = run.battle_time === 180;
-                                        if (!pass && !run.win) continue;
-                                        let score = (run.attack * run.battle_time) / ((run.opponent_attack) || 1);
-                                        runs.push(run);
-                                        scores.push({
-                                            n: score,
-                                            r: run,
-                                            v: variance
-                                        });
+                                    let h: 'evade' | 'heal' = meta.includes('evasion') ? 'evade' : 'heal';
+                                    let battle = iterateBattle(10, true, ship, res, testboss,
+                                        undefined,
+                                        undefined,
+                                        undefined,
+                                        undefined,
+                                        undefined,
+                                        undefined,
+                                        testboss.symbol.includes('borg') ? 0.2 : 0
+                                    );
+                                    let run = processBattleRun(1, 'fbb', battle, res, 10);
+                                    if (!run) return false;
+                                    let score = (run.attack * run.battle_time) / ((run.opponent_attack) || 1);
+
+                                    //let score = scoreLineUp(ship, res, h);
+                                    if (score <= lastscore) {
+                                        return false;
                                     }
-
-                                    scores.sort((a, b) => b.n - a.n);
-
-                                    // highest score pushes through.
-                                    let newscore = scores.map(s => s.n).reduce((p, n) => p > n ? p : n, 0);
-                                    if (newscore <= lastscore) return false;
-
+                                    lastscore = score;
                                     metas[ship.symbol].push({
                                         version: META_CACHE_VERSION,
                                         ship: ship.symbol,
                                         crew: res.map(c => c.symbol),
                                         division: testboss.id,
                                         meta,
-                                        variance: scores[0].v,
-                                        rate: META_FRAME_RATE,
-                                        score: newscore,
-                                        win: runs.filter(r => r.win).length
+                                        score
                                     });
-                                    lastscore = newscore;
                                     count++;
                                     return res;
                                 }
