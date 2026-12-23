@@ -841,7 +841,7 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                     exit(-1);
                 }
                 if (testship && testcrew?.length) {
-                    let shipmeta2: (MetaCacheEntry | undefined)[] = metaCache.filter(f => f.ship === ship2.symbol && f.meta.includes('arena') && f.division === division);
+                    let shipmeta2: (MetaCacheEntry | undefined)[] = metaCache.filter(f => f.ship === ship2.symbol && f.meta.includes('arena') && f.division === division).slice(0, 10);
                     shipmeta2.push(undefined);
                     for (let meta2 of shipmeta2) {
                         let wship2 = ship2;
