@@ -316,10 +316,10 @@ export async function calculateMeta(config: ShipCalcMeta) {
                                         scores.push(score);
                                     }
 
-                                    if (scores.length !== runs.length || runs.length < 2) {
+                                    if (scores.length !== runs.length || (!pass && runs.length < 2)) {
                                         return false;
                                     }
-                                    let newscore = scores.reduce((p, n) => p + n, 0) / scores.length;
+                                    let newscore = scores.reduce((p, n) => p + n, 0);
                                     if (newscore <= lastscore) return false;
 
                                     metas[ship.symbol].push({
