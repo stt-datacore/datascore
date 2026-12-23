@@ -304,7 +304,9 @@ export async function calculateMeta(config: ShipCalcMeta) {
                                             variance
                                         );
                                         let run = processBattleRun(1, 'fbb', battlevar, res, 10);
-                                        if (!run?.win) continue;
+                                        if (!run) continue;
+                                        run.win = run.battle_time === 180;
+                                        if (!run.win) continue;
                                         let score = (run.attack * run.battle_time) / ((run.opponent_attack) || 1);
                                         runs.push(run);
                                         scores.push(score);
