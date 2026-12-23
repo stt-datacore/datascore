@@ -136,6 +136,7 @@ export type MetaCacheEntry = {
     ship: string,
     crew: string[],
     division: number,
+    variance: number,
     meta: LineUpMeta,
     score: number
     win: number,
@@ -223,6 +224,7 @@ export async function calculateMeta(config: ShipCalcMeta) {
                                     division,
                                     meta,
                                     score,
+                                    variance: 0,
                                     win: run.win ? 1 : 0
                                 });
                                 count++;
@@ -299,7 +301,7 @@ export async function calculateMeta(config: ShipCalcMeta) {
                                 if (!pass && !testSeats(seats, res)) return false;
                                 if (passesMeta(ship, res, meta)) {
                                     let runs = [] as ScoringBattleRun[];
-                                    let scores = [] as number[];
+                                    let scores = [] as { n: number, r: ScoringBattleRun, v: number }[];
                                     for (let variance of [0, 0.1, 0.2]) {
                                         let battle = iterateBattle(META_FRAME_RATE, true, ship, res, testboss,
                                             undefined,
@@ -316,15 +318,17 @@ export async function calculateMeta(config: ShipCalcMeta) {
                                         if (!pass && !run.win) continue;
                                         let score = (run.attack * run.battle_time) / ((run.opponent_attack) || 1);
                                         runs.push(run);
-                                        scores.push(score);
+                                        scores.push({
+                                            n: score,
+                                            r: run,
+                                            v: variance
+                                        });
                                     }
 
-                                    if (scores.length !== runs.length || (!pass && runs.length < 2)) {
-                                        return false;
-                                    }
+                                    scores.sort((a, b) => b.n - a.n);
 
-                                    // weakest link sets the bar
-                                    let newscore = scores.reduce((p, n) => p === -1 || p > n ? n : p, -1);
+                                    // highest score pushes through.
+                                    let newscore = scores.map(s => s.n).reduce((p, n) => p > n ? p : n, 0);
                                     if (newscore <= lastscore) return false;
 
                                     metas[ship.symbol].push({
@@ -333,6 +337,7 @@ export async function calculateMeta(config: ShipCalcMeta) {
                                         crew: res.map(c => c.symbol),
                                         division: testboss.id,
                                         meta,
+                                        variance: scores[0].v,
                                         rate: META_FRAME_RATE,
                                         score: newscore,
                                         win: runs.filter(r => r.win).length
