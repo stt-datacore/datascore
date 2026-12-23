@@ -717,7 +717,7 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                         meta_cache: true,
                         current_scores: cacheFind,
                         ships: [ship],
-                        crew: metaCrew, // mcrew?.length ? mcrew : metaCrew,
+                        crew: mcrew?.length ? mcrew : metaCrew,
                         no_sort: false,
                         meta_list: goodmetas,
                         new_crew: newcrew?.length && !ws ? newcrew.map(c => c.symbol) : undefined
