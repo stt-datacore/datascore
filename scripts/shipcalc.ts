@@ -805,7 +805,7 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
         }
         if (VERBOSE) console.log(`Scoring arena on ${ship.name} against all compatible ships (${count++} / ${arena_p2.length})...`);
         let division = getShipDivision(ship.rarity);
-        let shipmeta: (MetaCacheEntry | undefined)[] = metaCache.filter(f => f.ship === ship.symbol && f.meta.includes('arena') && f.division === division);
+        let shipmeta: (MetaCacheEntry | undefined)[] = metaCache.filter(f => f.ship === ship.symbol && f.meta.includes('arena') && f.division === division).slice(0, 10);
         shipmeta.push(undefined);
         for (let meta of shipmeta) {
             let wcrew: CrewMember[] = [];
@@ -896,7 +896,7 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                     else {
                         return f.meta.includes('fbb') && !f.meta.includes('evasion');
                     }
-                });
+                }).slice(0, 10);
 
                 testmetas.push(undefined);
 
