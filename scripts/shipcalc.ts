@@ -791,7 +791,7 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
     let arena_p2 = ships.map(sh => getStaffedShip(origShips, crew, sh, false, offs_2, defs_2, undefined, false, undefined, false, typical_cd)).filter(f => !!f);
     arena_p2 = arena_p2.concat(ships.map(sh => getStaffedShip(origShips, crew, sh, false, offs_2, defs_2, undefined, true, undefined, false, typical_cd)).filter(f => !!f));
 
-    allruns.length = ((arena_p2.length * arena_p2.length) * 4) + (arena_p2.length * AllBosses.length * 24);
+    allruns.length = ((arena_p2.length * arena_p2.length) * 4) + (arena_p2.length * AllBosses.length * 24 * 3);
     runidx = 0;
     count = 1;
     console.log("Testing ships in Arena battles...");
@@ -937,11 +937,12 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                             console.log(ccrew);
                             process.exit(-1);
                         }
-                        fbb_variance = isborg ? 0.20 : 0;
-                        let runres = runBattles(current_id, rate, mship, ccrew, allruns, runidx, [], [], true, false, cboss, true, arena_variance, fbb_variance);
-
-                        runidx = runres.runidx;
-                        current_id = runres.current_id;
+                        for (let variance of [0, 0.1, 0.2]) {
+                            fbb_variance = variance;
+                            let runres = runBattles(current_id, rate, mship, ccrew, allruns, runidx, [], [], true, false, cboss, true, arena_variance, fbb_variance);
+                            runidx = runres.runidx;
+                            current_id = runres.current_id;
+                        }
                     }
                 }
             }
