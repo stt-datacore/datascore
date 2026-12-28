@@ -1294,8 +1294,8 @@ export function rankBosses(data: {[key:string]: ShipScores }, fullData: CrewMemb
         let fbb_avg = 0;
         let cnt = 0;
         for (let boss of bosses) {
-            let bossobj = score.bosses.find(f => f.boss === boss)!;
-            fbb_avg += bossobj.score;
+            let bossobj = score.bosses.find(f => f.boss === boss);
+            if (bossobj) fbb_avg += bossobj.score;
             cnt++;
         }
         score.fbb = fbb_avg / cnt;
