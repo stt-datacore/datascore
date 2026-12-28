@@ -960,9 +960,9 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                             }
                             n++;
                         }
-                        if (wins < n / 2) {
+                        if (wins !== n) {
                             for (let i = startidx; i < runidx; i++) {
-                                allruns[i].damage = mindmg;
+                                allruns[i].damage /= 2;
                                 allruns[i].win = false;
                             }
                         }
