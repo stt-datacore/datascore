@@ -155,8 +155,12 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
     // ************************
     // *** Battle Run Cache ***
 
-    const cacheFile = "./battle_run_cache.json";
-    let cached = readBattleCache(cacheFile, process.argv.includes("--fresh") || process.argv.includes("--fresh-cache"))
+    const ship_symbols = ships.map(s => s.symbol);
+    const cacheDir = "ship_battle_caches";
+    const cacheFile = "battle_run_cache.json";
+    await new Promise<void>((resolve) => setTimeout(resolve, 5000));
+
+    let cached = readBattleCache(cacheDir, ship_symbols, cacheFile, process.argv.includes("--fresh") || process.argv.includes("--fresh-cache"))
 
     if (cached?.length) {
         console.log("Checking integrity...");
@@ -274,7 +278,7 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
             console.log("Calculate crew and ship battle scores...");
             console.log(`Frame Rate: ${rate} per second.`)
 
-            allruns.length = (ships.length * crew.length * 18);
+            allruns.length = (ships.length * crew.length * 24);
             console.log(`Alloc ${allruns.length} items.`);
 
             const bucketsize = Math.max(Math.floor(os.cpus().length / 2), 2);
@@ -331,6 +335,7 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                     done.forEach((d) => {
                         if (d) {
                             for (let drun of d.allruns) {
+                                if (!drun) continue;
                                 if (drun.crew) {
                                     let sym = drun.crew.symbol;
                                     delete drun.crew;
@@ -351,9 +356,7 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                                     delete (drun as any).opponent;
                                     drun.opponent = ships.find(f => f.symbol === sym)!;
                                 }
-                                if (drun) {
-                                    allruns[runidx++] = drun;
-                                }
+                                allruns[runidx++] = drun;
                             }
                             d.allruns.length = 0;
                         }
@@ -363,7 +366,7 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
             }
             console.log("Saving battle run cache...");
             allruns.splice(runidx);
-            battleRunsToCache(allruns, cacheFile);
+            battleRunsToCache(allruns, cacheDir, cacheFile);
         }
         else {
             allruns = cacheToBattleRuns(ships, crew, cached);

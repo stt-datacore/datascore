@@ -6,9 +6,9 @@ import { BuiltInMetas, LineUpMeta } from '../../../website/src/model/worker';
 import { getPermutations } from '../../../website/src/utils/misc';
 import { getBosses, getCrewDivisions, getShipDivision } from '../../../website/src/utils/shiputils';
 import { passesMeta } from '../../../website/src/workers/battleworkermeta';
-import { iterateBattle, scoreLineUp } from '../../../website/src/workers/battleworkerutils';
+import { iterateBattle } from '../../../website/src/workers/battleworkerutils';
 import { getCleanShipCopy, nextOpponent, processBattleRun, runBattles, RunRes } from "./battle";
-import { battleRunsToCache, META_CACHE_VERSION } from './cache';
+import { META_CACHE_VERSION } from './cache';
 import { BattleRunBase } from "./scoring";
 
 export interface ShipCalcBase {
