@@ -217,7 +217,8 @@ export const runBattles = (
                     limit: c?.action?.limit ?? 0,
                     division: ship_division,
                     opponent,
-                    reference_battle: !!reference_battle
+                    reference_battle: !!reference_battle,
+                    variance: arena_variance
                 }
             }
         }
@@ -342,7 +343,8 @@ export const runBattles = (
                             win: !!attack.win,
                             compatibility: compat,
                             limit: c?.action?.limit ?? 0,
-                            reference_battle: !!reference_battle
+                            reference_battle: !!reference_battle,
+                            variance: fbb_variance
                         }
                     }
                     else {

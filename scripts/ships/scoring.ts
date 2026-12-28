@@ -116,6 +116,7 @@ export interface BattleRunBase {
     type: 'defense' | 'offense',
     win: boolean,
     reference_battle?: boolean;
+    variance?: number;
 }
 
 export interface BattleRun extends BattleRunBase {
