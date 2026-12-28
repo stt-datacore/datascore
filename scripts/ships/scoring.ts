@@ -1308,7 +1308,7 @@ export function rankBosses(data: {[key:string]: ShipScores }, fullData: CrewMemb
         s.fbb = Number(((Number(((s.fbb / max) * 100)).toFixed(4))));
     });
     scores.sort((a, b) => b.overall - a.overall);
-    max = scores[0].fbb;
+    max = scores[0].overall;
     scores.forEach((s, i) => {
         s.overall_rank = i + 1
         s.overall = Number(((Number(((s.overall / max) * 100)).toFixed(4))));
