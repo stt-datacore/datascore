@@ -878,6 +878,7 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
     let symbols = [ ...new Set(AllBosses.map(b => b.symbol)) ];
 
     for (let boss_sym of symbols) {
+        count = 0;
         console.log(`Test Boss: ${boss_sym}`);
         for (let cship of ships) {
             if (VERBOSE) console.log(`Scoring FBB on ${cship.name} (${count++} / ${ships.length})...`);
@@ -904,6 +905,7 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                 testmetas.push(undefined);
 
                 for (let meta of testmetas) {
+                    if (VERBOSE) console.log(`Testing meta '${meta || 'fbb_auto_staff'}'...`);
                     if (!meta || meta.crew.length !== cship?.battle_stations!.length) {
                         let fbb_num = isborg ? 4 : 2;
                         if (cship.battle_stations!.length <= 3 || cship.actions?.some(act => act.ability?.type === 2 && !act.limit)) fbb_num--;
