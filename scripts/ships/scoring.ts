@@ -1290,6 +1290,22 @@ export function rankBosses(data: {[key:string]: ShipScores }, fullData: CrewMemb
             }
         }
     }
+    for (let score of scores) {
+        let fbb_avg = 0;
+        let cnt = 0;
+        for (let boss of bosses) {
+            let bossobj = score.bosses.find(f => f.boss === boss)!;
+            fbb_avg += bossobj.score;
+            cnt++;
+        }
+        fbb_avg /= cnt;
+        score.fbb = fbb_avg / cnt;
+        score.overall = (score.fbb + score.arena) / 2;
+    }
+    scores.sort((a, b) => b.fbb - a.fbb);
+    scores.forEach((s, i) => s.fbb_rank = i + 1);
+    scores.sort((a, b) => b.overall - a.overall);
+    scores.forEach((s, i) => s.overall_rank = i + 1);
 }
 
 type RunIndex = { crew: any, index: number, type: 'offense' | 'defense', division: number };
