@@ -940,30 +940,31 @@ async function processCrewShipStats(rate = 10, arena_variance = 0, fbb_variance 
                             console.log(ccrew);
                             process.exit(-1);
                         }
+                        let startidx = runidx;
                         for (let variance of [0, 0.1, 0.2]) {
                             fbb_variance = variance;
                             let runres = runBattles(current_id, rate, mship, ccrew, allruns, runidx, [], [], true, false, cboss, true, arena_variance, fbb_variance);
-                            let wins = 0;
-                            let n = 0;
-                            let mindmg = -1;
-                            for (let i = runidx; i < runres.runidx; i++) {
-                                allruns[i].win = allruns[i].duration === 180;
-                                if (mindmg === -1 || mindmg > allruns[i].damage) {
-                                    mindmg = allruns[i].damage;
-                                }
-                                if (allruns[i].win) {
-                                    wins++;
-                                }
-                                n++;
-                            }
-                            if (wins < n / 2) {
-                                for (let i = runidx; i < runres.runidx; i++) {
-                                    allruns[i].damage = mindmg;
-                                    allruns[i].win = false;
-                                }
-                            }
                             runidx = runres.runidx;
                             current_id = runres.current_id;
+                        }
+                        let wins = 0;
+                        let n = 0;
+                        let mindmg = -1;
+                        for (let i = startidx; i < runidx; i++) {
+                            allruns[i].win = allruns[i].duration === 180;
+                            if (mindmg === -1 || mindmg > allruns[i].damage) {
+                                mindmg = allruns[i].damage;
+                            }
+                            if (allruns[i].win) {
+                                wins++;
+                            }
+                            n++;
+                        }
+                        if (wins < n / 2) {
+                            for (let i = startidx; i < runidx; i++) {
+                                allruns[i].damage = mindmg;
+                                allruns[i].win = false;
+                            }
                         }
                     }
                 }
